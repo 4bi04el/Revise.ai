@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","compilerOptions":{"noEmit":false,"outDir":"dist-backend","module":"NodeNext","moduleResolution":"NodeNext","types":["node"]},"include":["server","shared"],"exclude":["tests"]}

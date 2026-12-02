@@ -1,0 +1,13 @@
+import type { CanvaFlow, CanvaDraft } from './radar.js';
+export const canvaFlowHeaders:Record<CanvaFlow,string[]>={noticia_regional:['titulo_feed','subtitulo_feed','titulo_story','subtitulo_story'],noticia_geral:['titulo_feed','titulo_story'],futebol_regional:['titulo_feed','subtitulo_feed','titulo_story','subtitulo_story']};
+export const canvaFlowFilenames:Record<CanvaFlow,string>={noticia_regional:'noticias-regionais-canva.csv',noticia_geral:'noticias-gerais-canva.csv',futebol_regional:'futebol-regional-canva.csv'};
+export function wrapEditorialText(text:string,maxLines:number,maxChars=48){const words=text.trim().split(/\s+/u).filter(Boolean);const lines:string[]=[];let line='';for(const word of words){if(!line){line=word;continue;}if([...line,word].join(' ').length<=maxChars)line+=` ${word}`;else{lines.push(line);line=word;}}if(line)lines.push(line);return {text:lines.join('\n'),lines:lines.length,exceeds:lines.length>maxLines};}
+const formulaPrefix=/^[\p{White_Space}\u0000-\u001F\u007F-\u009F\uFEFF]*[=+\-@＝＋－＠]/u;
+function quoteCanvaCell(value:string){
+  // Prefix risky spreadsheet cells with an apostrophe; importers may preserve it visibly.
+  const safe=formulaPrefix.test(value)?`'${value}`:value;
+  return `"${safe.replace(/"/g,'""')}"`;
+}
+export function serializeCanvaCsv(flow:CanvaFlow,drafts:CanvaDraft[]){const headers=canvaFlowHeaders[flow];return '\uFEFF'+[headers,...drafts.map(d=>headers.map(h=>quoteCanvaCell(String(d[h as keyof CanvaDraft]??''))))].map(row=>row.join(',')).join('\r\n');}
+export function parseCanvaCsv(csv:string){const rows:string[][]=[];let row:string[]=[],field='',quoted=false;for(let i=csv.charCodeAt(0)===0xfeff?1:0;i<csv.length;i++){const c=csv[i]!;if(quoted){if(c==='"'&&csv[i+1]==='"'){field+='"';i++;}else if(c==='"')quoted=false;else field+=c;}else if(c==='"'&&field==='')quoted=true;else if(c===','){row.push(field);field='';}else if(c==='\n'){row.push(field.replace(/\r$/,''));rows.push(row);row=[];field='';}else field+=c;}if(quoted)throw new Error('CSV incompleto.');if(field||row.length){row.push(field.replace(/\r$/,''));rows.push(row);}return rows;}
+export function prepareCanvaDraft(story:{id:string;title:string;summary?:string},flow:CanvaFlow,existing?:CanvaDraft,at=new Date().toISOString()):CanvaDraft{const max=flow==='noticia_geral'?4:3;const title=wrapEditorialText(story.title,max).text;const subtitle=story.summary?wrapEditorialText(story.summary,3).text:'';return {storyId:story.id,flow,titulo_feed:existing?.titulo_feed??title,...(flow!=='noticia_geral'&&{subtitulo_feed:existing?.subtitulo_feed??subtitle}),titulo_story:existing?.titulo_story??title,...(flow!=='noticia_geral'&&{subtitulo_story:existing?.subtitulo_story??subtitle}),updatedAt:at};}

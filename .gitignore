@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+/data/
+coverage/
+dist-backend/
+.npm-cache/
+output/
+
+# Private working material; never a source for a future distribution.
+/docs/relatorios/
+/docs/auditoria/
+/docs/RELATORIO-ULTIMO-MARCO.md
+/.codex/
+/.agents/
+/.aws/
