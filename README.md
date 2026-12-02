@@ -59,7 +59,7 @@ Classificação geográfica e relevância são estimativas, não checagem factua
 
 ## Evolução, contribuições e segurança
 
-O [roadmap](ROADMAP.md) distingue melhorias propostas dos recursos existentes, sem prazos. Veja [como contribuir](CONTRIBUTING.md) e a [política de segurança](SECURITY.md). O canal confidencial para vulnerabilidades ainda precisa ser configurado; não publique dados sensíveis em relatos abertos.
+O [roadmap](ROADMAP.md) distingue melhorias propostas dos recursos existentes, sem prazos. Veja [como contribuir](CONTRIBUTING.md) e a [política de segurança](SECURITY.md). O repositório disponibiliza o canal Private Vulnerability Reporting na aba Security do GitHub; não publique dados sensíveis em relatos abertos.
 
 ## Licenciamento
 
